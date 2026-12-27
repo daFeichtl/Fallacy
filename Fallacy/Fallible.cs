@@ -15,11 +15,7 @@ namespace Feichtlbauer.Fallacy
         /// </summary>
         private readonly ProblemDetails? _problemDetails;
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="problemDetails"></param>
-        internal Fallible(ProblemDetails? problemDetails = null)
+        protected internal Fallible(ProblemDetails? problemDetails = null)
         {
             _problemDetails = problemDetails;
         }
@@ -51,18 +47,18 @@ namespace Feichtlbauer.Fallacy
     /// Default implementation of a typed result pattern.
     /// </summary>
     /// <typeparam name="T">Type for the successful result.</typeparam>
-    public sealed class Fallible<T> : Fallible
+    public class Fallible<T> : Fallible
     {
         private readonly T? _value;
 
-        internal Fallible(T value)
+        protected internal Fallible(T value)
         {
             if (value == null)
                 throw new ArgumentNullException(nameof(value));
             _value = value;
         }
 
-        internal Fallible(ProblemDetails problemDetails) : base(problemDetails)
+        protected internal Fallible(ProblemDetails problemDetails) : base(problemDetails)
         {
             if (problemDetails == null)
                 throw new ArgumentNullException(nameof(problemDetails));
@@ -71,14 +67,14 @@ namespace Feichtlbauer.Fallacy
         /// <summary>
         /// Tries to fetch the set <typeparamref name="T"/> or <see cref="ProblemDetails"/>.
         /// </summary>
-        /// <param name="result">If true, it outputs the result with the given type.</param>
-        /// <param name="problemDetails"></param>
-        /// <returns></returns>
+        /// <param name="value">If true, it outputs the result with the given type.</param>
+        /// <param name="problemDetails">If false, outputs the resulted <see cref="ProblemDetails"/>.</param>
+        /// <returns>True, if the <see cref="Fallible{T}"/> is successful, otherwise false.</returns>
         public bool TryGetResult(
 #if !NETSTANDARD2_0
             [NotNullWhen(true)]
 #endif
-            out T? result,
+            out T? value,
 #if !NETSTANDARD2_0
             [NotNullWhen(false)]
 #endif
@@ -88,19 +84,18 @@ namespace Feichtlbauer.Fallacy
             if (_value != null && baseSuccessful)
             {
                 problemDetails = problem;
-                result = _value;
+                value = _value;
                 return baseSuccessful;
             }
 
             if (!baseSuccessful && _value == null)
             {
                 problemDetails = problem;
-                result = _value;
+                value = _value;
                 return baseSuccessful;
             }
 
-            throw new InvalidOperationException(
-                "Either both: 'value' and 'problemDetails' or none fields are set. Only one of them may be set.");
+            throw FallibleExtensions.InvalidCreationException();
         }
 
         /// <summary>
