@@ -55,13 +55,17 @@ namespace Feichtlbauer.Fallacy
     {
         private readonly T? _value;
 
-        internal Fallible(T? value)
+        internal Fallible(T value)
         {
+            if (value == null)
+                throw new ArgumentNullException(nameof(value));
             _value = value;
         }
 
-        internal Fallible(ProblemDetails? problemDetails) : base(problemDetails)
+        internal Fallible(ProblemDetails problemDetails) : base(problemDetails)
         {
+            if (problemDetails == null)
+                throw new ArgumentNullException(nameof(problemDetails));
         }
 
         /// <summary>
